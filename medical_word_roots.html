@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medical Word Roots Flashcards & Drag-Match Game</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin: 20px; }
+    .flashcard { display: inline-block; width: 200px; height: 120px; border: 2px solid #444; border-radius: 10px; margin: 10px; padding: 10px; cursor: pointer; background: #f9f9f9; }
+    .hidden { display: none; }
+    #game { margin-top: 40px; }
+    .container { display: flex; flex-wrap: wrap; justify-content: center; }
+    .draggable, .droppable { border: 2px dashed #666; border-radius: 8px; padding: 10px; margin: 8px; width: 150px; min-height: 40px; background: #fff; cursor: grab; }
+    .droppable { background: #eef; }
+    .matched { background: #cfc !important; }
+  </style>
+</head>
+<body>
+  <h1>Medical Word Roots</h1>
+
+  <h2>Flashcards</h2>
+  <div id="flashcards"></div>
+
+  <h2>Drag & Match Game</h2>
+  <p>Drag the root to its meaning.</p>
+  <div id="game">
+    <div class="container" id="roots"></div>
+    <div class="container" id="meanings"></div>
+  </div>
+
+  <script>
+    const wordRoots = [
+      {root: 'adip', meaning: 'fat'},
+      {root: 'aer', meaning: 'air'},
+      {root: 'angi', meaning: 'vessel'},
+      {root: 'arteri', meaning: 'artery'},
+      {root: 'bili', meaning: 'bile'},
+      {root: 'bronch', meaning: 'bronchus'},
+      {root: 'carcin', meaning: 'cancer'},
+      {root: 'cardi', meaning: 'heart'},
+      {root: 'coron', meaning: 'crown, circle'},
+      {root: 'crin', meaning: 'to secrete'},
+      {root: 'cry', meaning: 'cold'},
+      {root: 'cubit', meaning: 'elbow'},
+      {root: 'cutane', meaning: 'skin'},
+      {root: 'cyan', meaning: 'blue'},
+      {root: 'cyst', meaning: 'bladder'},
+      {root: 'cyt, cyte', meaning: 'cell'},
+      {root: 'derm', meaning: 'skin'},
+      {root: 'enter', meaning: 'intestines'},
+      {root: 'estr', meaning: 'female'},
+      {root: 'fibrin', meaning: 'fiber'},
+      {root: 'gastr', meaning: 'stomach'},
+      {root: 'gluc', meaning: 'sugar, glucose'},
+      {root: 'glyc', meaning: 'sugar, glucose'},
+      {root: 'hem, hemat', meaning: 'blood'},
+      {root: 'hepat', meaning: 'liver'},
+      {root: 'hist', meaning: 'tissue'},
+      {root: 'leuk', meaning: 'white'},
+      {root: 'lip', meaning: 'fat'},
+      {root: 'morph', meaning: 'form'},
+      {root: 'my', meaning: 'muscle'},
+      {root: 'necr', meaning: 'death'},
+      {root: 'nephr', meaning: 'kidney'},
+      {root: 'neur', meaning: 'nerve'},
+      {root: 'onc', meaning: 'tumor'},
+      {root: 'oste', meaning: 'bone'},
+      {root: 'path', meaning: 'disease'},
+      {root: 'phag', meaning: 'eat, swallow'},
+      {root: 'phleb', meaning: 'vein'},
+      {root: 'pneumon', meaning: 'air, lung'},
+      {root: 'postprand', meaning: 'meal'},
+      {root: 'ren', meaning: 'kidney'},
+      {root: 'scler', meaning: 'hard'},
+      {root: 'squam', meaning: 'flat, scale'},
+      {root: 'thorax', meaning: 'chest'},
+      {root: 'thromb', meaning: 'clot'},
+      {root: 'tox', meaning: 'poison'},
+      {root: 'ur, urin', meaning: 'urine'},
+      {root: 'ven', meaning: 'vein'},
+      {root: 'viscer', meaning: 'organ'}
+    ];
+
+    // Flashcards
+    const flashcardsDiv = document.getElementById('flashcards');
+    wordRoots.forEach(({root, meaning}) => {
+      const card = document.createElement('div');
+      card.className = 'flashcard';
+      card.innerHTML = `<b>${root}</b><br><span class='hidden'>${meaning}</span>`;
+      card.addEventListener('click', () => {
+        const span = card.querySelector('span');
+        span.classList.toggle('hidden');
+      });
+      flashcardsDiv.appendChild(card);
+    });
+
+    // Drag & Match
+    const rootsDiv = document.getElementById('roots');
+    const meaningsDiv = document.getElementById('meanings');
+
+    wordRoots.forEach(({root, meaning}) => {
+      let drag = document.createElement('div');
+      drag.className = 'draggable';
+      drag.textContent = root;
+      drag.draggable = true;
+      drag.id = root;
+
+      drag.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text', root);
+      });
+
+      let drop = document.createElement('div');
+      drop.className = 'droppable';
+      drop.textContent = meaning;
+      drop.addEventListener('dragover', (e) => e.preventDefault());
+      drop.addEventListener('drop', (e) => {
+        let dragged = e.dataTransfer.getData('text');
+        if(wordRoots.find(w => w.root === dragged && w.meaning === meaning)){
+          drop.textContent = dragged + ' ➝ ' + meaning;
+          drop.classList.add('matched');
+          document.getElementById(dragged).remove();
+        }
+      });
+
+      rootsDiv.appendChild(drag);
+      meaningsDiv.appendChild(drop);
+    });
+  </script>
+</body>
+</html>
